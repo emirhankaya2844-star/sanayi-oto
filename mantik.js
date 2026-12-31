@@ -737,7 +737,14 @@ const Oyun = (() => {
   } };
   const yuzlu = x => Math.round(x / 100) * 100, turYakit = k => yuzlu(TUR.sehir[k].km * 2 * TUR.yakit);
   const geziIlan = s => s.tr && s.tr.gezi ? s.tr.gezi.ilan : [], geziSil = (s, id) => { if (s.tr && s.tr.gezi) s.tr.gezi.ilan = s.tr.gezi.ilan.filter(x => x.id !== id); };
-  const tur = s => s.tr ??= { tohum: (s.tohum ^ 0x7e1b2d05) | 0, gezi: null, son: {} };
+  // hr: haritası oyuncuya tanıtılmış şehirler. Harita sonradan geldiyse o şehrin beklemesi bir kez silinir, yarım kalmış yolculuk da yeni haritaya geçer
+  const tur = s => {
+    const T = s.tr ??= { tohum: (s.tohum ^ 0x7e1b2d05) | 0, gezi: null, son: {}, hr: Object.keys(IL.sehir) }, G = T.gezi;
+    if (!Array.isArray(T.hr)) T.hr = [];
+    for (const k of Object.keys(IL.sehir)) if (!T.hr.includes(k)) { T.hr.push(k); delete T.son[k]; }
+    if (G && IL.sehir[G.k] && !G.il && G.hal !== 2) { const g = { ...s, tohum: T.tohum }; G.oto ??= s.araclar[0] ? s.araclar[0].id : 0; ilKur(s, g, G, [...G.ilan, ...Array(3 - Math.min(3, G.ilan.length)).fill(null), G.yedek]); T.tohum = g.tohum; s.sonId = g.sonId; }
+    return T;
+  };
   const turBekle = (s, k) => { const g = tur(s).son[k]; return g === undefined ? 0 : Math.max(0, g + TUR.ara - s.gun); };
   function turIlan(s, g, k, sinir) {
     const Y = TUR.sehir[k]; let a = null;
@@ -759,17 +766,19 @@ const Oyun = (() => {
       sec: [['Otur, çorba iç', () => 300, s => { kasa_(s, -300); const i = s.tr.gezi.ilan[0]; if (i) i.arac.bakildi = true; return i ? `${MODELLER[i.arac.model].ad} satan ${i.isim} var, arabanın her şeyini anlattı. Ekspertize gerek kalmadı.` : 'Çorba güzeldi, dinlendin.'; }], ['Durma, devam et', 0, () => 'Kornaya bastın, geçtin.']] },
   };
   const turEngel = (s, k) => { const T = tur(s); return T.gezi ? 'yolda' : turBekle(s, k) ? 'bekle' : s.araclar.length >= s.yer ? 'yer' : s.para < turYakit(k) ? 'para' : ''; };
+  function ilKur(s, g, G, L) {
+    const Q = IL.sehir[G.k];
+    const y = [0, 1, 2, 3], n = Math.floor(r(g) * 4); L.forEach((i, j) => { if (i) i.yr = 's' + y[(j + n) % 4]; });
+    for (const j of [0, 1]) { const i = turIlan(s, g, G.k, j ? Math.max(420000, servet(s) * 1.1) : Math.max(110000, s.para * .85)); i.yr = 'ozel'; i.arac.bakildi = true; G.ilan.push(i); }
+    G.il = { alici: { isim: sec(g, Q.alici.isimler), oran: ara(g, ...IL.oran), hal: 0 }, is: { t: sec(g, Object.keys(Q.is)), x: yuvar(yolBirim(s) * IL.is), hal: 0 }, git: [] };
+  }
   function turGit(s, k, oto) {
     if (!TUR.sehir[k] || turEngel(s, k)) return null;
     const T = tur(s), Y = TUR.sehir[k], f = turYakit(k), g = { ...s, tohum: T.tohum }; s.para -= f; yaz(s, 'masraf', f);
     const L = [0, 1, 2, 3].map(i => turIlan(s, g, k, i % 2 ? Math.max(420000, servet(s) * 1.1) : Math.max(110000, s.para * .85)));
     const O_ = Object.keys(TUROLAY), olay = []; while (olay.length < Y.gece) olay.push({ t: O_.splice(Math.floor(r(g) * O_.length), 1)[0], x: yuvar(yolBirim(s)), y: Math.max(500, yuzlu(f * .4)), z: r(g) });
     const Q = IL.sehir[k], A = s.araclar.find(a => a.id === oto) || s.araclar[0], G = { k, olay, ilan: L.slice(0, 3), yedek: L[3], hal: 0, oto: A ? A.id : 0 };
-    if (Q) {
-      const y = [0, 1, 2, 3], n = Math.floor(r(g) * 4); L.forEach((i, j) => i.yr = 's' + y[(j + n) % 4]);
-      for (const j of [0, 1]) { const i = turIlan(s, g, k, j ? Math.max(420000, servet(s) * 1.1) : Math.max(110000, s.para * .85)); i.yr = 'ozel'; i.arac.bakildi = true; G.ilan.push(i); }
-      G.il = { alici: { isim: sec(g, Q.alici.isimler), oran: ara(g, ...IL.oran), hal: 0 }, is: { t: sec(g, Object.keys(Q.is)), x: yuvar(yolBirim(s) * IL.is), hal: 0 }, git: [] };
-    }
+    if (Q) ilKur(s, g, G, L);
     T.tohum = g.tohum; s.sonId = g.sonId; return T.gezi = G;
   }
   // Şehrin içinde: getirdiğin arabaya teklif ve yöresel iş. hal 0 bekliyor, 1 kabul edildi (araba hedefe gidiyor), 2 bitti

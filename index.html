@@ -1170,7 +1170,7 @@ function trKart(k){TR.kart=k;const e=$('trkart');REN('[data-tr]').forEach(b=>b.c
 /* Gidiş: hal 0 yolda, 1 şehirde, 2 dönüşte. Oyun kapanırsa kaldığı yerden sürer */
 async function trGidis(){const T=S.tr.gezi,Y=O.TUR.sehir[T.k];trKart(null);await trSur(T.k,false,Y.gece>1);T.hal=1;kaydet();cal('kapi',.6);turSehir()}
 async function trDonus(){const T=S.tr.gezi;T.hal=2;kaydet();kapat_('yer');trCiz();ac_('tr');await trSur(T.k,true,true);mesgul=false;$('gun').onclick();setTimeout(()=>{kapat_('tr');kapat_('seh')},az?0:700)}
-function trDevam(){const T=S.tr.gezi;$('usta').style.display='none';trCiz();if(T.hal===1)return turSehir();TR.z=trEnaz()*1.6;ac_('tr');if(T.hal===2)trDonus();else trGidis()}
+function trDevam(){O.tur(S);kaydet();const T=S.tr.gezi;$('usta').style.display='none';trCiz();if(T.hal===1)return turSehir();TR.z=trEnaz()*1.6;ac_('tr');if(T.hal===2)trDonus();else trGidis()}
 async function trSur(k,ters,gece){mesgul=true;REN('[data-tr]').forEach(b=>b.classList.toggle('sol',b.dataset.tr!==k&&b.dataset.tr!=='ist'));$('tr').classList.add('yolda');const yuk=ters&&S.araclar.at(-1)?.gun===S.gun?S.araclar.at(-1):null,a=(O.binek(S)!==yuk&&O.binek(S))||S.araclar.find(x=>x!==yuk)||{model:9,boya:0,modif:{},gocgiz:1,durum:{},kir:0},ses=O.MODELLER[a.model].ses,renk=await kusRenk(a),R=trYol(k),n=ters?0:S.tr.gezi.olay.length,dur=n>1?[.32,.7]:n?[.55]:[],sure=(3+O.TUR.sehir[k].km/230)*(ters?.6:1);cal('git-'+ses,.6);
  await new Promise(ok=>{TR.yol={R,k,ters,gece,s:0,t:0,hiz:1,tip:kusTip(a),renk,yuk,adim(dt){if(this.bekle)return;if(az)dt*=4;this.t=Math.min(1,this.t+dt*this.hiz/sure);const q=this.t,e=q<.5?2*q*q*.5+q*.5:1-(2*(1-q)*(1-q)*.5+(1-q)*.5);this.s=R.b*(ters?1-e:e);
   if(q>=(dur[0]??9)){dur.shift();this.bekle=true;this.hiz=1;mesgul=false;yolOlayAc(TROLAY).then(()=>{mesgul=true;this.bekle=false;cal('git-'+ses,.5)})}else if(q>=1&&!this.bitti){this.bitti=true;setTimeout(ok,350)}}};TR.h={z:trEnaz()*1.9}});
@@ -1564,6 +1564,10 @@ function basla(){let kurtar='';S=kayitOku('');if(!S){const ham=oku_('');if(ham)s
 basla();
 }</script><script>
 if('serviceWorker' in navigator)addEventListener('load',async()=>{try{
-  await navigator.serviceWorker.register('sw.js');const r=await navigator.serviceWorker.ready;
+  // yeni sürüm inince menüdeyken hemen, oyundayken uygulamaya bir sonraki dönüşte açılır. Uygulama öne gelince de yeni sürüm aranır
+  let vardi=!!navigator.serviceWorker.controller,yeni=false;const gec=()=>{if(yeni&&document.querySelector('#menu.ac')){yeni=false;location.reload()}};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!vardi){vardi=true;return}yeni=true;gec()});
+  document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;if(yeni){yeni=false;return location.reload()}(await navigator.serviceWorker.getRegistration())?.update().catch(()=>{})});
+  await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});const r=await navigator.serviceWorker.ready;
   navigator.storage?.persist?.();setTimeout(()=>r.active.postMessage('doldur'),4000)}catch{}});
 </script></body></html>
