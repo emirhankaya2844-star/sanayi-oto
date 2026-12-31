@@ -664,8 +664,8 @@ const Oyun = (() => {
   const yolBirim = s => kis(servet(s) * .005, 2000, 60000);
   const YOL = {
     cevirme: { ad: 'Trafik çevirmesi', resim: 'y-polis', x: .8, yazi: (k, s) => `İyi günler, ehliyet ruhsat lütfen. ${bindigin(s) ? MODELLER[bindigin(s).model].ad + ' arabanın lastiklerine ve frenine de bir bakalım.' : 'Araca da bir bakalım.'}`,
-      sec: [['Dur, kontrol etsin', 0, (s, k) => { const a = bindigin(s); if (a && (a.durum.lastik < 45 || a.durum.fren < 45)) { kasa_(s, -Math.min(s.para, k.x)); return `${a.durum.fren < 45 ? 'Frenin zayıf' : 'Lastiklerin kabak'}, bununla yola çıkılmaz. Ceza ${lira(k.x)}. Bir an önce yaptır.`; } itb(s, 2); return 'Her şey tamam, böyle bakımlı araba görmek güzel. İyi yolculuklar! İtibar +2'; }],
-        ['Ara sokağa sap', 0, (s, k) => { if (k.z < .5) { kasa_(s, -Math.min(s.para, k.x * 3)); itb(s, -2); return `Arkandan geldik! Kaçmanın cezası ${lira(k.x * 3)}. İtibar -2`; } return 'Kimse görmedi, ara sokaktan devam ettin. Bu sefer şanslıydın.'; }]] },
+      sec: [['Dur, kontrol etsin', 0, (s, k) => { const a = bindigin(s); if (a && (a.durum.lastik < 45 || a.durum.fren < 45)) { kasa_(s, -Math.min(Math.max(0, s.para), k.x)); return `${a.durum.fren < 45 ? 'Frenin zayıf' : 'Lastiklerin kabak'}, bununla yola çıkılmaz. Ceza ${lira(k.x)}. Bir an önce yaptır.`; } itb(s, 2); return 'Her şey tamam, böyle bakımlı araba görmek güzel. İyi yolculuklar! İtibar +2'; }],
+        ['Ara sokağa sap', 0, (s, k) => { if (k.z < .5) { kasa_(s, -Math.min(Math.max(0, s.para), k.x * 3)); itb(s, -2); return `Arkandan geldik! Kaçmanın cezası ${lira(k.x * 3)}. İtibar -2`; } return 'Kimse görmedi, ara sokaktan devam ettin. Bu sefer şanslıydın.'; }]] },
     kalmis: { ad: 'Yolda kalan aile', resim: 'aile', x: 1, yazi: k => `Aküsü bitti, çocuklar arabada bekliyor. Takviye yapar mısın? ${lira(k.x)} verebilirim.`,
       sec: [['Yap, para alma', 0, s => { itb(s, 4); return 'Allah senden razı olsun! Araba alacak herkese seni söyleyeceğiz. İtibar +4'; }], ['Yap, parayı al', 0, (s, k) => { kasa_(s, k.x); return 'Emeğinin karşılığı, buyur. Çok sağ ol.'; }]] },
     kelepir: { ad: 'Yol kenarında satılık', resim: 'genc', x: 0, olur: s => s.araclar.length < s.yer, kur: (s, k, g) => { const b = kis(s.para * .4, 90000, 1500000); let a = null; for (let i = 0; i < 60; i++) { const z = aracUret(g); if (!a || Math.abs(deger(z) - b) < Math.abs(deger(a) - b)) a = z; } k.arac = a; k.x = yuvar(deger(a) * ara(g, .88, 1.06)); },
@@ -683,6 +683,7 @@ const Oyun = (() => {
   }
   function yolOlay(s) {
     const k = sehir(s).yol, T = k && YOL[k.t]; if (!T) return null;
+    if (k.t === 'yaris' && !s.araclar.length) { s.sehir.yol = null; return null; } // arabasını satan yarışamaz
     return { t: k.t, ad: T.ad, resim: T.resim, arac: k.arac || null, yazi: T.yazi(k, s), sec: T.sec.map(([ad, u]) => { const f = u ? u(k) : 0; return { ad, ode: f, olur: s.para >= f }; }) };
   }
   function yolSec(s, i) { const g = yolOlay(s); if (!g || !g.sec[i] || !g.sec[i].olur) return null; const k = s.sehir.yol; s.sehir.yol = null; return YOL[k.t].sec[i][2](s, k); }
@@ -723,6 +724,17 @@ const Oyun = (() => {
     diyarbakir: { ad: 'Diyarbakır', km: 1370, gece: 2, L: [14, 7, 6], b: 'Surların dibi. Eski vagonlar, şansın varsa Boran V8.' },
     van: { ad: 'Van', km: 1640, gece: 2, L: [17, 8, 4, 14], b: 'Yolun sonu. Ambarlarda unutulmuş klasikler.' },
   } };
+  // Haritası çizilmiş şehirler. s: satıcı semtleri, ozel: o şehre özgü yer (araçları ekspertizli), alici: getirdiğin arabaya tek teklif, is: küçük yöresel iş
+  const IL = { oran: [.88, .96], sever: 1.03, kir: 20, is: .3, sehir: {
+    ankara: { s: ['Bakanlıklar', 'Kızılay', 'Ankara Kalesi', 'Çankaya'],
+      ozel: { ad: 'Ankara oto pazarı', b: 'Büyük pazar. Ekspertiz bedava, arabanın her şeyi belli.' },
+      alici: { ad: 'Kızılay Meydanı', resim: 'zengin', isimler: ['Haluk Bey', 'Tarık Bey'], sever: [1, 3, 11], soz: 'Ankara’da sedan başkadır. Seninki tam bana göre.', diger: 'Sedan arıyordum ama bunu da alırım.' },
+      is: {
+        dosya: { ad: 'Yetişmesi gereken dosya', resim: 'hanim', hedef: 's0', yazi: k => `Bu dosya mesai bitmeden Bakanlıklar’a varmalı. Götürürsen ${lira(k.x)} veririm.`, evet: 'Götürürüm', son: 'Dosya tam vaktinde yetişti.' },
+        gelin: { ad: 'Gelin arabası lazım', resim: 'aile', hedef: 's2', yazi: k => `Düğün arabamız bozuldu! Gelini kaleye bırakırsan zarfta ${lira(k.x)} var.`, evet: 'Süsleyin arabayı', son: 'Kornalarla kaleye çıktınız. Mutluluklar!' },
+        ogrenci: { ad: 'Otobüsü kaçtı', resim: 'ogrenci', hedef: 'giris', yazi: k => `Terminale yetişmem lazım, taksi yok. Biriktirdiğim ${lira(k.x)} senin olsun.`, evet: 'Atla, gidiyoruz', son: 'Otobüsün kapısında indirdin, el salladı.' },
+      } },
+  } };
   const yuzlu = x => Math.round(x / 100) * 100, turYakit = k => yuzlu(TUR.sehir[k].km * 2 * TUR.yakit);
   const geziIlan = s => s.tr && s.tr.gezi ? s.tr.gezi.ilan : [], geziSil = (s, id) => { if (s.tr && s.tr.gezi) s.tr.gezi.ilan = s.tr.gezi.ilan.filter(x => x.id !== id); };
   const tur = s => s.tr ??= { tohum: (s.tohum ^ 0x7e1b2d05) | 0, gezi: null, son: {} };
@@ -747,14 +759,32 @@ const Oyun = (() => {
       sec: [['Otur, çorba iç', () => 300, s => { kasa_(s, -300); const i = s.tr.gezi.ilan[0]; if (i) i.arac.bakildi = true; return i ? `${MODELLER[i.arac.model].ad} satan ${i.isim} var, arabanın her şeyini anlattı. Ekspertize gerek kalmadı.` : 'Çorba güzeldi, dinlendin.'; }], ['Durma, devam et', 0, () => 'Kornaya bastın, geçtin.']] },
   };
   const turEngel = (s, k) => { const T = tur(s); return T.gezi ? 'yolda' : turBekle(s, k) ? 'bekle' : s.araclar.length >= s.yer ? 'yer' : s.para < turYakit(k) ? 'para' : ''; };
-  function turGit(s, k) {
+  function turGit(s, k, oto) {
     if (!TUR.sehir[k] || turEngel(s, k)) return null;
     const T = tur(s), Y = TUR.sehir[k], f = turYakit(k), g = { ...s, tohum: T.tohum }; s.para -= f; yaz(s, 'masraf', f);
     const L = [0, 1, 2, 3].map(i => turIlan(s, g, k, i % 2 ? Math.max(420000, servet(s) * 1.1) : Math.max(110000, s.para * .85)));
     const O_ = Object.keys(TUROLAY), olay = []; while (olay.length < Y.gece) olay.push({ t: O_.splice(Math.floor(r(g) * O_.length), 1)[0], x: yuvar(yolBirim(s)), y: Math.max(500, yuzlu(f * .4)), z: r(g) });
-    T.tohum = g.tohum; s.sonId = g.sonId;
-    return T.gezi = { k, olay, ilan: L.slice(0, 3), yedek: L[3], hal: 0 };
+    const Q = IL.sehir[k], A = s.araclar.find(a => a.id === oto) || s.araclar[0], G = { k, olay, ilan: L.slice(0, 3), yedek: L[3], hal: 0, oto: A ? A.id : 0 };
+    if (Q) {
+      const y = [0, 1, 2, 3], n = Math.floor(r(g) * 4); L.forEach((i, j) => i.yr = 's' + y[(j + n) % 4]);
+      for (const j of [0, 1]) { const i = turIlan(s, g, k, j ? Math.max(420000, servet(s) * 1.1) : Math.max(110000, s.para * .85)); i.yr = 'ozel'; i.arac.bakildi = true; G.ilan.push(i); }
+      G.il = { alici: { isim: sec(g, Q.alici.isimler), oran: ara(g, ...IL.oran), hal: 0 }, is: { t: sec(g, Object.keys(Q.is)), x: yuvar(yolBirim(s) * IL.is), hal: 0 }, git: [] };
+    }
+    T.tohum = g.tohum; s.sonId = g.sonId; return T.gezi = G;
   }
+  // Şehrin içinde: getirdiğin arabaya teklif ve yöresel iş. hal 0 bekliyor, 1 kabul edildi (araba hedefe gidiyor), 2 bitti
+  const ilGezi = s => s.tr && s.tr.gezi && s.tr.gezi.il ? s.tr.gezi : null, binek = s => { const T = s.tr && s.tr.gezi; return T && s.araclar.find(a => a.id === T.oto) || s.araclar[0]; };
+  function ilTeklif(s) {
+    const T = ilGezi(s), a = T && !T.il.alici.hal && s.araclar.find(x => x.id === T.oto); if (!a) return null;
+    const A = IL.sehir[T.k].alici, sever = A.sever.includes(a.model); return { id: a.id, isim: T.il.alici.isim, sever, kirli: a.kir > IL.kir, teklif: yuvar(deger(a) * T.il.alici.oran * (sever ? IL.sever : 1)) };
+  }
+  function ilSat(s) { const t = ilTeklif(s), d = t && !t.kirli ? tekTeklif(s, t) : null; if (d) s.tr.gezi.il.alici.hal = 1; return d; }
+  function ilIs(s) {
+    const T = ilGezi(s), k = T && T.il.is, I = k && !k.hal && IL.sehir[T.k].is[k.t]; if (!I) return null;
+    return { t: k.t, ad: I.ad, resim: I.resim, arac: null, yazi: I.yazi(k), sec: [{ ad: I.evet, ode: 0, olur: true }, { ad: 'Vaktim yok', ode: 0, olur: true }] };
+  }
+  function ilIsSec(s, i) { const g = ilIs(s); if (!g || !g.sec[i]) return null; const k = s.tr.gezi.il.is; k.hal = i ? 2 : 1; return i ? 'Canın sağ olsun, başkasına sorarım.' : 'Allah razı olsun! Hemen yola çıkalım.'; }
+  function ilIsBitir(s) { const T = ilGezi(s), k = T && T.il.is; if (!k || k.hal !== 1) return null; k.hal = 2; kasa_(s, k.x); return { para: k.x, yazi: IL.sehir[T.k].is[k.t].son }; }
   function turOlay(s) {
     const k = s.tr && s.tr.gezi && s.tr.gezi.olay[0], T = k && TUROLAY[k.t]; if (!T) return null;
     return { t: k.t, ad: T.ad, resim: T.resim, arac: null, yazi: T.yazi(k), sec: T.sec.map(([ad, u]) => { const f = u ? u(k) : 0; return { ad, ode: f, olur: s.para >= f }; }) };
@@ -1110,6 +1140,6 @@ const Oyun = (() => {
     if (!s.araclar.length && s.para < IFLAS) s.bitti = true;
     return olay;
   }
-  return { TUR, tur, turYakit, turBekle, turEngel, turGit, turOlay, turSec, turDon, SOHBET, SEVER, sohbet, sohbetCevap, SATICI, ISIKLAR, isik, isikTak, yilHediye, album, albumYeni, SEMTLER, semtUygun, semtSat, MEVSIMLER, TALEP, talep, yedekYap, yedekAc, kayitSaglam, mevsim, GIZLI, gizliAl, TESLIMAT, teslimatGit, teslimatBitir, RAKIPTARZ, rakipBekle, BENZIN, bedava, rakipNo, depoFiyat, tunelFiyat, duyFiyat, kirliler, depoDoldur, tunel, duy, CARSI, carsiIsler, carsiFiyat, carsiTak, PIST, pistGuc, pistBasla, pistBitir, YOL, YOL_SANS, yolOlay, yolSec, yarisSans, CEKICI, cekGit, cekBitir, cekAl, SEHIR, PROJELER, PARCALAR, sehir, sehirAcik, sehreGit, projeAraba, govdeFiyat, parcaFiyat, eksikParca, govdeAl, parcaAl, parcaTak, projeHazir, projeBitir, villaSat, konteynerAl, SURUS, surusAyar, surus, KAPI, kapi, kapiSec, YIKAMACI, USTA, isciTut, isciBirak, ustaIsler, ustaFiyat, ustaVer, GALERILER, LIG, ROZETLER, lig, gunluk, gunlukAl, rozetSu, rozetVar, rozetAl, bekleyen, siralama, ligOdul, haftaKalan, toptan, toptanSat, MODIF, modifListe, modifOlur, modifFiyat, modifli, modifKazanc, modifTak, gocuk, gocukFiyat, gocukKazanc, gocukDuzelt, KREDILER, KREDI_ADIM, HACIZ, krediSinir, krediToplam, krediCek, krediKapat, erkenBorc, YIL, TABELALAR, ISIM_EN, BOYA_UCRET, DUVARLAR, YENILEME, isimTemiz, tabelaUcret, tabelaTak, duvarBoya, yenile, cekim, GUNDEM, DENETIM, SIPARIS, KASALAR, siparisUyar, siparisFiyat, teslim, RAKIPLER, MUZ_ARA, lot, sonrakiFiyat, muzTeklif, muzRakip, muzKapat, TIPLER, acikTipler, EKSPER, eksperTut, eksperBirak, eksperVer, EKSPERTIZ, KIRA, YIKAMA, LASTIK, lastikFiyat, yika, lastikTak, HEDEFLER, ENCOK, kira, yerFiyat, yerAc, TAMIR, tamirFiyat, tamir, kazanc, gerekli, MODELLER, HUYLAR, PANELLER, yuvar, deger, emsal, servet, yeni, ekspertiz, teklif, satinAl, saticiGitti, musteriGitti, satisaKoy, sat, gunBitir };
+  return { TUR, IL, binek, ilTeklif, ilSat, ilIs, ilIsSec, ilIsBitir, tur, turYakit, turBekle, turEngel, turGit, turOlay, turSec, turDon, SOHBET, SEVER, sohbet, sohbetCevap, SATICI, ISIKLAR, isik, isikTak, yilHediye, album, albumYeni, SEMTLER, semtUygun, semtSat, MEVSIMLER, TALEP, talep, yedekYap, yedekAc, kayitSaglam, mevsim, GIZLI, gizliAl, TESLIMAT, teslimatGit, teslimatBitir, RAKIPTARZ, rakipBekle, BENZIN, bedava, rakipNo, depoFiyat, tunelFiyat, duyFiyat, kirliler, depoDoldur, tunel, duy, CARSI, carsiIsler, carsiFiyat, carsiTak, PIST, pistGuc, pistBasla, pistBitir, YOL, YOL_SANS, yolOlay, yolSec, yarisSans, CEKICI, cekGit, cekBitir, cekAl, SEHIR, PROJELER, PARCALAR, sehir, sehirAcik, sehreGit, projeAraba, govdeFiyat, parcaFiyat, eksikParca, govdeAl, parcaAl, parcaTak, projeHazir, projeBitir, villaSat, konteynerAl, SURUS, surusAyar, surus, KAPI, kapi, kapiSec, YIKAMACI, USTA, isciTut, isciBirak, ustaIsler, ustaFiyat, ustaVer, GALERILER, LIG, ROZETLER, lig, gunluk, gunlukAl, rozetSu, rozetVar, rozetAl, bekleyen, siralama, ligOdul, haftaKalan, toptan, toptanSat, MODIF, modifListe, modifOlur, modifFiyat, modifli, modifKazanc, modifTak, gocuk, gocukFiyat, gocukKazanc, gocukDuzelt, KREDILER, KREDI_ADIM, HACIZ, krediSinir, krediToplam, krediCek, krediKapat, erkenBorc, YIL, TABELALAR, ISIM_EN, BOYA_UCRET, DUVARLAR, YENILEME, isimTemiz, tabelaUcret, tabelaTak, duvarBoya, yenile, cekim, GUNDEM, DENETIM, SIPARIS, KASALAR, siparisUyar, siparisFiyat, teslim, RAKIPLER, MUZ_ARA, lot, sonrakiFiyat, muzTeklif, muzRakip, muzKapat, TIPLER, acikTipler, EKSPER, eksperTut, eksperBirak, eksperVer, EKSPERTIZ, KIRA, YIKAMA, LASTIK, lastikFiyat, yika, lastikTak, HEDEFLER, ENCOK, kira, yerFiyat, yerAc, TAMIR, tamirFiyat, tamir, kazanc, gerekli, MODELLER, HUYLAR, PANELLER, yuvar, deger, emsal, servet, yeni, ekspertiz, teklif, satinAl, saticiGitti, musteriGitti, satisaKoy, sat, gunBitir };
 })();
 if (typeof module !== 'undefined') module.exports = Oyun;
