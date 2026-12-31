@@ -722,10 +722,11 @@ const Oyun = (() => {
     trabzon: { ad: 'Trabzon', km: 1070, gece: 2, L: [4, 16, 5], b: 'Yayla yolları. Dört çeker ve ralli arabaları.' },
     antep: { ad: 'Gaziantep', km: 1150, gece: 2, L: [5, 9, 6, 3], b: 'Çarşı şehri. Pikap, panelvan ve spor arabalar.' },
     diyarbakir: { ad: 'Diyarbakır', km: 1370, gece: 2, L: [14, 7, 6], b: 'Surların dibi. Eski vagonlar, şansın varsa Boran V8.' },
-    van: { ad: 'Van', km: 1640, gece: 2, L: [17, 8, 4, 14], b: 'Yolun sonu. Ambarlarda unutulmuş klasikler.' },
+    van: { ad: 'Van', km: 1640, gece: 2, L: [17, 8, 4, 14], b: 'Gölün kıyısı. Ambarlarda unutulmuş klasikler.' },
+    hakkari: { ad: 'Hakkari', km: 1850, gece: 2, L: [4, 5, 9, 8], kmk: 1.2, d: 5, b: 'Yüksekova, Cilo dağlarının dibi. Dağ görmüş sağlam 4x4 ve pikaplar.' },
   } };
   // Haritası çizilmiş şehirler. s: satıcı semtleri, ozel: o şehre özgü yer (araçları ekspertizli), alici: getirdiğin arabaya tek teklif, is: küçük yöresel iş
-  const IL = { oran: [.88, .96], sever: 1.03, kir: 20, is: .3, sehir: {
+  const IL = { oran: [.86, .94], sever: 1.03, kir: 20, is: .25, sehir: {
     ankara: { s: ['Bakanlıklar', 'Kızılay', 'Ankara Kalesi', 'Çankaya'],
       ozel: { ad: 'Ankara oto pazarı', b: 'Büyük pazar. Ekspertiz bedava, arabanın her şeyi belli.' },
       alici: { ad: 'Kızılay Meydanı', resim: 'zengin', isimler: ['Haluk Bey', 'Tarık Bey'], sever: [1, 3, 11], soz: 'Ankara’da sedan başkadır. Seninki tam bana göre.', diger: 'Sedan arıyordum ama bunu da alırım.' },
@@ -733,6 +734,86 @@ const Oyun = (() => {
         dosya: { ad: 'Yetişmesi gereken dosya', resim: 'hanim', hedef: 's0', yazi: k => `Bu dosya mesai bitmeden Bakanlıklar’a varmalı. Götürürsen ${lira(k.x)} veririm.`, evet: 'Götürürüm', son: 'Dosya tam vaktinde yetişti.' },
         gelin: { ad: 'Gelin arabası lazım', resim: 'aile', hedef: 's2', yazi: k => `Düğün arabamız bozuldu! Gelini kaleye bırakırsan zarfta ${lira(k.x)} var.`, evet: 'Süsleyin arabayı', son: 'Kornalarla kaleye çıktınız. Mutluluklar!' },
         ogrenci: { ad: 'Otobüsü kaçtı', resim: 'ogrenci', hedef: 'giris', yazi: k => `Terminale yetişmem lazım, taksi yok. Biriktirdiğim ${lira(k.x)} senin olsun.`, evet: 'Atla, gidiyoruz', son: 'Otobüsün kapısında indirdin, el salladı.' },
+      } },
+    hakkari: { s: ['Yüksekova Çarşısı', 'Cengiz Topel Caddesi', 'Esendere Yolu', 'Cilo Yaylası'],
+      ozel: { ad: 'Yüksekova oto pazarı', b: 'Ovanın pazarı. Ekspertiz bedava, kusuru saklamazlar.' },
+      alici: { ad: 'Nehil Sazlığı', resim: 'usta', isimler: ['Şivan Abi', 'Rojhat Usta'], sever: [4, 5], soz: 'Yayla yoluna böylesi lazım. Dağda beni yarı yolda bırakmaz.', diger: 'Dört çeker arıyordum ama misafirin arabası alınır.' },
+      is: {
+        gelin: { ad: 'Hatun düğüne geç kaldı', resim: 'hanim', hedef: 's0', yazi: k => `Düğün çarşıda başladı, ben hâlâ buradayım! Yetiştirirsen ${lira(k.x)} senin.`, evet: 'Atla hatun', son: 'Halay başlamadan yetiştiniz. Seni de halaya aldılar!' },
+        peynir: { ad: 'Otlu peynir yolcusu', resim: 'usta', hedef: 'giris', yazi: k => `Yayladan otlu peynir getirdim, otobüse yetişecek. Götürene ${lira(k.x)} var.`, evet: 'Yükle gelsin', son: 'Peynir otobüse bindi, bir teker de sana kaldı.' },
+        misafir: { ad: 'Cilo’yu görecek', resim: 'ogrenci', hedef: 's3', yazi: k => `Cilo buzullarını görmeye geldim, dolmuş kalkmıyor. ${lira(k.x)} versem çıkarır mısın?`, evet: 'Çıkalım yaylaya', son: 'Buzulu görünce dili tutuldu. Yaylada çay içtiniz.' },
+      } },
+    bursa: { s: ['Otomobil Fabrikası', 'Cumalıkızık', 'Kapalıçarşı', 'Çekirge'],
+      ozel: { ad: 'Bursa oto pazarı', b: 'Fabrika şehrinin pazarı. Ekspertiz bedava.' },
+      alici: { ad: 'Yeşil Türbe', resim: 'aile', isimler: ['Nihat Bey', 'Sevim Hanım'], sever: [0, 1, 2], soz: 'Şehir içine küçük araba lazımdı. Tam aradığım.', diger: 'Küçük araba arıyordum ama bunu da alırım.' },
+      is: {
+        ipek: { ad: 'İpek siparişi', resim: 'hanim', hedef: 's2', yazi: k => `Bu ipekler çarşıya açılıştan önce varmalı. Götürürsen ${lira(k.x)} veririm.`, evet: 'Götürürüm', son: 'İpekler tezgâha vaktinde dizildi.' },
+        iskender: { ad: 'Paket soğumasın', resim: 'genc', hedef: 's0', yazi: k => `Fabrikaya kırk porsiyon iskender var, soğursa yandım! ${lira(k.x)} veririm.`, evet: 'Ver paketi', son: 'Tereyağı hâlâ cızırdıyordu. Afiyet olsun!' },
+        kayak: { ad: 'Teleferiğe yetişecek', resim: 'ogrenci', hedef: 'giris', yazi: k => `Uludağ bitti, şimdi otobüsüm kalkıyor! Biriktirdiğim ${lira(k.x)} senin.`, evet: 'Atla, gidiyoruz', son: 'Kayaklarla beraber son anda bindi.' },
+      } },
+    izmir: { s: ['Kordon', 'Kemeraltı', 'Kadifekale', 'Urla Bağları'],
+      ozel: { ad: 'İzmir oto pazarı', b: 'Sahil pazarı. Ekspertiz bedava.' },
+      alici: { ad: 'Konak Meydanı', resim: 'hanim', isimler: ['Deniz Hanım', 'Ege Hanım'], sever: [8, 13], soz: 'Kordon’da bununla gezilir işte!', diger: 'Üstü açık bir şey arıyordum ama bunu da severim.' },
+      is: {
+        boyoz: { ad: 'Boyoz bekleyenler', resim: 'usta', hedef: 's0', yazi: k => `Kordon’da kahvaltı başladı, boyozlar hâlâ burada! Götürene ${lira(k.x)}.`, evet: 'Ver tepsiyi', son: 'Boyozlar sıcak sıcak yetişti.' },
+        gelin: { ad: 'Gelin arabası lazım', resim: 'aile', hedef: 'alici', yazi: k => `Nikâh Konak’ta, arabamız çalışmıyor! Zarfta ${lira(k.x)} var.`, evet: 'Süsleyin arabayı', son: 'Saat Kulesi önünde kornalarla indiler.' },
+        yelken: { ad: 'Yarışa geç kaldı', resim: 'ogrenci', hedef: 'giris', yazi: k => `Yelken takımının otobüsü kalkıyor! ${lira(k.x)} versem yetişir miyiz?`, evet: 'Atla, gidiyoruz', son: 'Takım alkışlarla karşıladı.' },
+      } },
+    antalya: { s: ['Lara Otelleri', 'Kaleiçi', 'Havalimanı', 'Konyaaltı'],
+      ozel: { ad: 'Antalya oto pazarı', b: 'Kiralıktan çıkanlar burada. Ekspertiz bedava.' },
+      alici: { ad: 'Kaleiçi Marina', resim: 'zengin', isimler: ['Kaptan Cem', 'Sinan Bey'], sever: [13, 12, 4], soz: 'Tekneden inince buna binilir. Beğendim.', diger: 'Üstü açık arıyordum ama yazlığa bu da olur.' },
+      is: {
+        ucak: { ad: 'Uçağı kalkıyor', resim: 'aile', hedef: 's2', yazi: k => `Tatil bitti, uçağımız kalkıyor, taksi yok! ${lira(k.x)} veririz.`, evet: 'Bavulları yükle', son: 'Kapı kapanmadan bindiler, camdan el salladılar.' },
+        portakal: { ad: 'Portakallar otele', resim: 'usta', hedef: 's0', yazi: k => `Otel taze portakal bekliyor, kamyonet bozuldu. Götürene ${lira(k.x)} var.`, evet: 'Yükle gelsin', son: 'Portakallar mutfağa tam vaktinde girdi.' },
+        dalis: { ad: 'Tekneyi kaçıracak', resim: 'ogrenci', hedef: 'alici', yazi: k => `Dalış teknesi marinadan kalkıyor! ${lira(k.x)} versem yetiştirir misin?`, evet: 'Atla, gidiyoruz', son: 'Tekne halatı çözerken atladı.' },
+      } },
+    konya: { s: ['Ova Çiftliği', 'Bedesten', 'Alaaddin Tepesi', 'Buğday Pazarı'],
+      ozel: { ad: 'Konya oto pazarı', b: 'Ovanın büyük pazarı. Ekspertiz bedava.' },
+      alici: { ad: 'Mevlana Meydanı', resim: 'usta', isimler: ['Hacı Veli', 'Rıza Emmi'], sever: [5, 7, 10], soz: 'Tarlaya da gider çarşıya da. Helalinden alırım.', diger: 'Pikap bakıyordum ama bunun da yeri var.' },
+      is: {
+        ekmek: { ad: 'Etliekmek yolda', resim: 'genc', hedef: 's3', yazi: k => `Buğday Pazarı’na etliekmek gidecek, fırın bekletmez. ${lira(k.x)} var.`, evet: 'Ver paketi', son: 'Etliekmek çıtır çıtır yetişti.' },
+        parca: { ad: 'Traktör yolda kaldı', resim: 'usta', hedef: 's0', yazi: k => `Traktörün parçası bende, tarla bekliyor. Çiftliğe atarsan ${lira(k.x)} veririm.`, evet: 'Yükle gidelim', son: 'Traktör çalıştı, tarla kurtuldu.' },
+        misafir: { ad: 'Törene yetişecek', resim: 'aile', hedef: 'alici', yazi: k => `Sema töreni başlıyor, yolu bilmiyoruz. ${lira(k.x)} versek götürür müsün?`, evet: 'Buyurun, gidelim', son: 'Tören başlarken kapıdaydınız.' },
+      } },
+    samsun: { s: ['Liman', 'Cumhuriyet Meydanı', 'Sanayi Sitesi', 'Bafra Ovası'],
+      ozel: { ad: 'Samsun oto pazarı', b: 'Esnaf arabalarının pazarı. Ekspertiz bedava.' },
+      alici: { ad: 'Bandırma Vapuru', resim: 'aile', isimler: ['Temel Abi', 'İdris Bey'], sever: [9, 10, 15], soz: 'Limana yük taşırım, bu tam bana göre.', diger: 'Panelvan lazımdı ama bu da iş görür.' },
+      is: {
+        balik: { ad: 'Hamsiler bekliyor', resim: 'usta', hedef: 's1', yazi: k => `Hamsi yeni çıktı, meydandaki lokanta bekliyor. Götürene ${lira(k.x)} var.`, evet: 'Yükle buzuyla', son: 'Hamsi tavaya canlı canlı girdi.' },
+        evrak: { ad: 'Gemi kalkıyor', resim: 'hanim', hedef: 's0', yazi: k => `Bu evrak limana varmazsa gemi kalkamaz! ${lira(k.x)} veririm.`, evet: 'Hemen giderim', son: 'Kaptan düdüğü sana çaldı.' },
+        pide: { ad: 'Bafra pidesi', resim: 'genc', hedef: 'giris', yazi: k => `Şoförler otogarda pide bekliyor. Soğutmadan götürürsen ${lira(k.x)}.`, evet: 'Ver paketi', son: 'Pideler bitti, otobüsler kalktı.' },
+      } },
+    trabzon: { s: ['Meydan Parkı', 'Faroz Limanı', 'Yayla Yolu', 'Uzungöl'],
+      ozel: { ad: 'Trabzon oto pazarı', b: 'Yokuş görmüş arabalar. Ekspertiz bedava.' },
+      alici: { ad: 'Sümela Yolu', resim: 'genc', isimler: ['Dursun', 'Fadime'], sever: [4, 16, 5], soz: 'Uy, bu bizim yokuşları uçarak çıkar!', diger: 'Dört çeker arayidum ama bunu da alurum.' },
+      is: {
+        cay: { ad: 'Çay çuvalları', resim: 'usta', hedef: 's1', yazi: k => `Çay limana inecek, kamyon yokuşta kaldı. Götürene ${lira(k.x)} var.`, evet: 'Yükle çuvalları', son: 'Çaylar gemiye yetişti, sana da demlediler.' },
+        kemence: { ad: 'Kemençeci gecikti', resim: 'genc', hedef: 's2', yazi: k => `Yayla şenliği beni bekliyor, kemençe bende! ${lira(k.x)} veririm.`, evet: 'Atla, gidiyoruz', son: 'Sen inmeden horon başladı.' },
+        mac: { ad: 'Maça yetişecek', resim: 'ogrenci', hedef: 's0', yazi: k => `Takım otobüsü meydandan kalkıyor! ${lira(k.x)} versem yetişir miyiz?`, evet: 'Atla, gidiyoruz', son: 'Tezahüratla karşıladılar.' },
+      } },
+    antep: { s: ['Bakırcılar Çarşısı', 'Bey Mahallesi', 'Küsget Sanayi', 'Fıstık Bahçeleri'],
+      ozel: { ad: 'Antep oto pazarı', b: 'Çarşı esnafının pazarı. Ekspertiz bedava.' },
+      alici: { ad: 'Zeugma Müzesi', resim: 'zengin', isimler: ['Mahmut Bey', 'Nuri Usta'], sever: [5, 6, 9], soz: 'Bu araba baklava gibi, tam kıvamında!', diger: 'Pikap bakıyordum ama bunu da geri çevirmem.' },
+      is: {
+        baklava: { ad: 'Baklava tepsileri', resim: 'usta', hedef: 'giris', yazi: k => `Bu tepsiler otobüsle İstanbul’a gidecek. Sallamadan götürürsen ${lira(k.x)}.`, evet: 'Yavaş giderim', son: 'Tek dilim bile kaymadı. Bir tepsi de senin!' },
+        fistik: { ad: 'Hasat zamanı', resim: 'aile', hedef: 's0', yazi: k => `Fıstık çarşıya inecek, pikap çalışmadı. Götürene ${lira(k.x)} var.`, evet: 'Yükle çuvalları', son: 'Fıstıklar tezgâha serildi, avucunu doldurdular.' },
+        bakir: { ad: 'Düğün kazanı', resim: 'hanim', hedef: 's1', yazi: k => `Bakır kazan Bey Mahallesi’ne varmazsa düğün aç kalır! ${lira(k.x)} veririm.`, evet: 'Ver kazanı', son: 'Yuvarlama kaynadı, düğün doydu.' },
+      } },
+    diyarbakir: { s: ['Suriçi', 'Ofis', 'Eski Garajlar', 'Hevsel Bahçeleri'],
+      ozel: { ad: 'Diyarbakır oto pazarı', b: 'Eski arabaların yatağı. Ekspertiz bedava.' },
+      alici: { ad: 'Hasan Paşa Hanı', resim: 'zengin', isimler: ['Azad Bey', 'Mazlum Abi'], sever: [14, 7, 6], soz: 'Motorun sesini duydum, içim gitti. Alıyorum.', diger: 'Eski Boran arıyordum ama bu da yakışıklı.' },
+      is: {
+        karpuz: { ad: 'Dev karpuz', resim: 'usta', hedef: 's1', yazi: k => `Bu karpuz elli kilo, yarışma Ofis’te! Düşürmeden götürene ${lira(k.x)}.`, evet: 'Kucağına al, gidelim', son: 'Birinci oldu! İlk dilim senindi.' },
+        dengbej: { ad: 'Dengbêj gecikti', resim: 'aile', hedef: 'alici', yazi: k => `Dengbêj handa bekleniyor, arabası bozuldu. ${lira(k.x)} veririz.`, evet: 'Buyursun binsin', son: 'Yol boyu söyledi, yol kısaldı.' },
+        ciger: { ad: 'Ciğer sabahı', resim: 'genc', hedef: 'giris', yazi: k => `Şoförler otogarda ciğer bekliyor. Soğumadan götürürsen ${lira(k.x)}.`, evet: 'Ver paketi', son: 'Ciğer bitti, hepsi dua etti.' },
+      } },
+    van: { s: ['Göl İskelesi', 'Cumhuriyet Caddesi', 'Van Kalesi', 'Eski Ambarlar'],
+      ozel: { ad: 'Van oto pazarı', b: 'Ambardan çıkanlar burada. Ekspertiz bedava.' },
+      alici: { ad: 'Akdamar İskelesi', resim: 'koleksiyoncu', isimler: ['Aram Bey', 'Cihan Bey'], sever: [17, 8, 14], soz: 'Yıllardır böylesini arıyordum. Gözüm gibi bakarım.', diger: 'Klasik arıyordum ama bunu da garaja koyarım.' },
+      is: {
+        kedi: { ad: 'Van kedisi kayıp', resim: 'hanim', hedef: 's1', yazi: k => `Kedim bulundu, meydanda bekliyormuş! Götürürsen ${lira(k.x)} veririm.`, evet: 'Hemen gidelim', son: 'Bir gözü mavi, bir gözü yeşil. Kucağına atladı.' },
+        kahvalti: { ad: 'Kahvaltı sofrası', resim: 'usta', hedef: 's0', yazi: k => `İskelede kırk kişi kahvaltı bekliyor, kaymak bende! ${lira(k.x)} var.`, evet: 'Ver tepsiyi', son: 'Sofra kuruldu, sana da bal kaymak ayırdılar.' },
+        tren: { ad: 'Treni bekliyor', resim: 'ogrenci', hedef: 'giris', yazi: k => `Trenden indim, otobüse aktarma yapacağım. ${lira(k.x)} versem yetişir miyim?`, evet: 'Atla, gidiyoruz', son: 'Kapı kapanırken bindi.' },
       } },
   } };
   const yuzlu = x => Math.round(x / 100) * 100, turYakit = k => yuzlu(TUR.sehir[k].km * 2 * TUR.yakit);
@@ -970,21 +1051,32 @@ const Oyun = (() => {
     return true;
   }
   // yon 1: sen alıyorsun, karşı taraf iner. yon -1: sen satıyorsun, karşı taraf çıkar.
+  // İlk teklif nadiren kapanır, her turda biraz yaklaşırlar. Sabır iki turda bir azalır; hakaret ve aynı lafı tekrar daha çok yer.
+  const PAZAR = { kapat: .25, artar: .17, yakin: .012, adim: 1.2, ortada: .035, geri: .7 };
   function teklif(s, p, m) {
     const y = p.yon;
     if (y * (m - p.karsi) >= 0) return { sonuc: 'kabul', fiyat: p.karsi };
-    const fark = y * (p.taban - m) / p.taban;
+    const fark = y * (p.taban - m) / p.taban, ara_ = Math.abs(p.karsi - m) / p.karsi, once = p.karsi;
     const tekrar = p.son !== null && y * (m - p.son) <= 0;
-    p.son = m;
-    if (fark <= 0 && r(s) < .5) return { sonuc: 'kabul', fiyat: m };
-    p.sabir -= (fark > .15 ? 2 : 1) + (tekrar ? 1 : 0);
+    p.son = m; p.tur = (p.tur || 0) + 1;
+    if (fark <= 0 && (ara_ <= PAZAR.yakin || r(s) < PAZAR.kapat + PAZAR.artar * (p.tur - 1))) return { sonuc: 'kabul', fiyat: m };
+    p.sabir -= (fark > .15 ? 2 : p.tur % 2 ? 0 : 1) + (tekrar ? 1 : 0);
     if (p.sabir <= 0) return { sonuc: 'kustu' };
+    let ortada = false;
     if (fark <= .15 && !tekrar) {
-      const hedef = fark > 0 ? p.taban : m;
-      const k = yuvar(p.karsi + (hedef - p.karsi) * p.esnek);
+      const hedef = fark > 0 ? p.taban : m; ortada = fark <= 0 && p.tur > 1 && ara_ <= PAZAR.ortada;
+      const k = yuvar(p.karsi + (hedef - p.karsi) * (ortada ? .5 : p.esnek * PAZAR.adim));
       p.karsi = y > 0 ? Math.max(k, p.taban) : Math.min(k, p.taban);
+      if (Math.abs(p.karsi - p.taban) / p.taban < .006) p.karsi = p.taban;
     }
-    return { sonuc: 'karsi', kizgin: fark > .15, tekrar };
+    return { sonuc: 'karsi', kizgin: fark > .15, tekrar, ortada, adim: Math.abs(p.karsi - once) };
+  }
+  // Pazarlık ederken kalkıp gidersen çoğu arkandan seslenir ve bir adım daha atar. Kişi başına bir kez
+  function geriCagir(s, p) {
+    if (p.geri || !p.tur || p.karsi === p.taban) return null;
+    p.geri = 1; if (r(s) >= PAZAR.geri) return null;
+    const once = p.karsi, k = yuvar(p.karsi + (p.taban - p.karsi) * .45); p.karsi = p.yon > 0 ? Math.max(k, p.taban) : Math.min(k, p.taban);
+    return p.karsi === once ? null : { adim: Math.abs(p.karsi - once) };
   }
   // Pazarlık sohbeti: karşı taraf en çok iki soru sorar. Üslup huyuna uyarsa fiyat taban sınırına biraz yaklaşır, ters düşerse sabır azalır.
   const SOHBET = {
@@ -1127,7 +1219,7 @@ const Oyun = (() => {
         const h = sec(s, Object.keys(HUYLAR)), H = HUYLAR[h], tip = tipSec(s, a, acik, ipucu), T = TIPLER[tip];
         const fark = !a.durust && gercek < emsal(a) * .93 && r(s) < .5;
         const cok = (fark ? gercek * .9 : gorunen) * (H.tavan + ara(s, -.04, .04)) * (.95 + s.itibar / 1000) * (T ? T.oran : 1) * (G && G.oran ? G.oran(a) : 1), sabir = H.sabir + (T ? T.sabir : 0);
-        const taban = Math.min(a.fiyat, yuvar(cok)), ilk = Math.min(taban, yuvar(cok * ara(s, .82, .93)));
+        const taban = Math.min(a.fiyat, yuvar(cok)), ilk = Math.min(yuvar(taban * ara(s, .91, .97)), yuvar(cok * ara(s, .8, .91)));
         if (fark) { s.itibar = kis(s.itibar - 5, 0, 100); olay.push('Bir müşteri sakladığın kusuru yakaladı. İtibar -5'); }
         s.musteriler.push({ id: ++s.sonId, aracId: a.id, isim: sec(s, T ? T.isimler : ISIMLER), huy: h, tip, fark, pz: { yon: -1, karsi: ilk, taban, sabir, tamSabir: sabir, esnek: H.esnek, son: null } });
       }
@@ -1149,6 +1241,6 @@ const Oyun = (() => {
     if (!s.araclar.length && s.para < IFLAS) s.bitti = true;
     return olay;
   }
-  return { TUR, IL, binek, ilTeklif, ilSat, ilIs, ilIsSec, ilIsBitir, tur, turYakit, turBekle, turEngel, turGit, turOlay, turSec, turDon, SOHBET, SEVER, sohbet, sohbetCevap, SATICI, ISIKLAR, isik, isikTak, yilHediye, album, albumYeni, SEMTLER, semtUygun, semtSat, MEVSIMLER, TALEP, talep, yedekYap, yedekAc, kayitSaglam, mevsim, GIZLI, gizliAl, TESLIMAT, teslimatGit, teslimatBitir, RAKIPTARZ, rakipBekle, BENZIN, bedava, rakipNo, depoFiyat, tunelFiyat, duyFiyat, kirliler, depoDoldur, tunel, duy, CARSI, carsiIsler, carsiFiyat, carsiTak, PIST, pistGuc, pistBasla, pistBitir, YOL, YOL_SANS, yolOlay, yolSec, yarisSans, CEKICI, cekGit, cekBitir, cekAl, SEHIR, PROJELER, PARCALAR, sehir, sehirAcik, sehreGit, projeAraba, govdeFiyat, parcaFiyat, eksikParca, govdeAl, parcaAl, parcaTak, projeHazir, projeBitir, villaSat, konteynerAl, SURUS, surusAyar, surus, KAPI, kapi, kapiSec, YIKAMACI, USTA, isciTut, isciBirak, ustaIsler, ustaFiyat, ustaVer, GALERILER, LIG, ROZETLER, lig, gunluk, gunlukAl, rozetSu, rozetVar, rozetAl, bekleyen, siralama, ligOdul, haftaKalan, toptan, toptanSat, MODIF, modifListe, modifOlur, modifFiyat, modifli, modifKazanc, modifTak, gocuk, gocukFiyat, gocukKazanc, gocukDuzelt, KREDILER, KREDI_ADIM, HACIZ, krediSinir, krediToplam, krediCek, krediKapat, erkenBorc, YIL, TABELALAR, ISIM_EN, BOYA_UCRET, DUVARLAR, YENILEME, isimTemiz, tabelaUcret, tabelaTak, duvarBoya, yenile, cekim, GUNDEM, DENETIM, SIPARIS, KASALAR, siparisUyar, siparisFiyat, teslim, RAKIPLER, MUZ_ARA, lot, sonrakiFiyat, muzTeklif, muzRakip, muzKapat, TIPLER, acikTipler, EKSPER, eksperTut, eksperBirak, eksperVer, EKSPERTIZ, KIRA, YIKAMA, LASTIK, lastikFiyat, yika, lastikTak, HEDEFLER, ENCOK, kira, yerFiyat, yerAc, TAMIR, tamirFiyat, tamir, kazanc, gerekli, MODELLER, HUYLAR, PANELLER, yuvar, deger, emsal, servet, yeni, ekspertiz, teklif, satinAl, saticiGitti, musteriGitti, satisaKoy, sat, gunBitir };
+  return { TUR, IL, binek, ilTeklif, ilSat, ilIs, ilIsSec, ilIsBitir, tur, turYakit, turBekle, turEngel, turGit, turOlay, turSec, turDon, SOHBET, SEVER, sohbet, sohbetCevap, SATICI, ISIKLAR, isik, isikTak, yilHediye, album, albumYeni, SEMTLER, semtUygun, semtSat, MEVSIMLER, TALEP, talep, yedekYap, yedekAc, kayitSaglam, mevsim, GIZLI, gizliAl, TESLIMAT, teslimatGit, teslimatBitir, RAKIPTARZ, rakipBekle, BENZIN, bedava, rakipNo, depoFiyat, tunelFiyat, duyFiyat, kirliler, depoDoldur, tunel, duy, CARSI, carsiIsler, carsiFiyat, carsiTak, PIST, pistGuc, pistBasla, pistBitir, YOL, YOL_SANS, yolOlay, yolSec, yarisSans, CEKICI, cekGit, cekBitir, cekAl, SEHIR, PROJELER, PARCALAR, sehir, sehirAcik, sehreGit, projeAraba, govdeFiyat, parcaFiyat, eksikParca, govdeAl, parcaAl, parcaTak, projeHazir, projeBitir, villaSat, konteynerAl, SURUS, surusAyar, surus, KAPI, kapi, kapiSec, YIKAMACI, USTA, isciTut, isciBirak, ustaIsler, ustaFiyat, ustaVer, GALERILER, LIG, ROZETLER, lig, gunluk, gunlukAl, rozetSu, rozetVar, rozetAl, bekleyen, siralama, ligOdul, haftaKalan, toptan, toptanSat, MODIF, modifListe, modifOlur, modifFiyat, modifli, modifKazanc, modifTak, gocuk, gocukFiyat, gocukKazanc, gocukDuzelt, KREDILER, KREDI_ADIM, HACIZ, krediSinir, krediToplam, krediCek, krediKapat, erkenBorc, YIL, TABELALAR, ISIM_EN, BOYA_UCRET, DUVARLAR, YENILEME, isimTemiz, tabelaUcret, tabelaTak, duvarBoya, yenile, cekim, GUNDEM, DENETIM, SIPARIS, KASALAR, siparisUyar, siparisFiyat, teslim, RAKIPLER, MUZ_ARA, lot, sonrakiFiyat, muzTeklif, muzRakip, muzKapat, TIPLER, acikTipler, EKSPER, eksperTut, eksperBirak, eksperVer, EKSPERTIZ, KIRA, YIKAMA, LASTIK, lastikFiyat, yika, lastikTak, HEDEFLER, ENCOK, kira, yerFiyat, yerAc, TAMIR, tamirFiyat, tamir, kazanc, gerekli, MODELLER, HUYLAR, PANELLER, yuvar, deger, emsal, servet, yeni, ekspertiz, PAZAR, teklif, geriCagir, satinAl, saticiGitti, musteriGitti, satisaKoy, sat, gunBitir };
 })();
 if (typeof module !== 'undefined') module.exports = Oyun;
