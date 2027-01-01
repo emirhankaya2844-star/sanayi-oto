@@ -135,7 +135,7 @@ p,h1,h2{margin:0}img{pointer-events:none;-webkit-user-drag:none}
 /* Açılış */
 #menu{z-index:10}#mfon{position:absolute;left:0;top:0;width:100%;height:auto}
 #mtabela{margin:0;transform-origin:0 0}
-#mbtn{position:absolute;left:64px;top:92px;width:430px;display:flex;flex-direction:column;gap:20px}#mbtn .btn{min-height:104px;font-size:46px}#mbtn .iki{display:flex;gap:20px}#mbtn .iki .btn{flex:1;font-size:36px;min-height:92px;padding:0}
+#mbtn{position:absolute;left:64px;top:92px;width:396px;display:flex;flex-direction:column;gap:20px}#mbtn .btn{min-height:104px;font-size:46px}#mbtn .iki{display:flex;gap:12px}#mbtn .iki .btn{flex:1;font-size:33px;min-height:92px;padding:0}
 #yed,#sesd{background:#17120e;z-index:11}#sesdic{position:absolute;inset:130px 64px 40px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:24px 40px}#sesdic>div{background:#0d0906d9;border-radius:14px;padding:22px 30px;display:flex;flex-direction:column;gap:16px;font-size:32px;line-height:1.2}#sesdic h2{font-size:44px;color:#ffd98a}#sesdic .btn{min-height:96px;font-size:40px}#sesdic .alt{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}#sesdic .alt .btn{flex:none;padding:0 32px}
 #yedic{position:absolute;inset:130px 64px 40px;display:grid;grid-template-columns:1fr 1fr;gap:40px}#yedic>div{background:#0d0906d9;border-radius:14px;padding:26px 30px;display:flex;flex-direction:column;gap:18px;font-size:32px;line-height:1.25}#yedic h2{font-size:44px;color:#ffd98a}#yedic textarea{flex:1;min-height:0;width:100%;resize:none;border:0;border-radius:10px;padding:14px;font:26px/1.3 monospace;background:#f3e8cf;color:#17120e;word-break:break-all;user-select:text;-webkit-user-select:text}#yedic .btn{min-height:96px;font-size:40px}#mozet{background:#0d0906d9;border-radius:12px;padding:12px 22px;font-size:33px;align-self:flex-start}#mozet b{color:#ffd98a}
 /* Garaj */
@@ -215,7 +215,6 @@ p,h1,h2{margin:0}img{pointer-events:none;-webkit-user-drag:none}
 #sokak{position:absolute;left:353px;top:152px;width:572px;height:345px;overflow:hidden}#sokak div{position:absolute;left:0;top:0;width:1280px;height:640px;transform-origin:0 0;opacity:.8}#sokak img{width:1280px;height:640px;display:block}
 #simsek{position:absolute;left:353px;top:152px;width:572px;height:345px;background:#dce8ff;opacity:0;pointer-events:none}
 .sus{position:absolute;left:62px;top:96px;width:1156px;height:120px;pointer-events:none}
-#myagmur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .t-neon.canli{animation:neon 6s linear infinite}@keyframes neon{0%,91%,94%,97%,100%{opacity:1}92.5%,95.5%{opacity:.55}}
 /* Atölye 4x2 */
 #atlic{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:16px;inset:112px 44px 24px}
@@ -286,7 +285,7 @@ p,h1,h2{margin:0}img{pointer-events:none;-webkit-user-drag:none}
  <section class="ekr" id="mod" aria-label="Modifiye"><img class="fon" src="gorsel/studyo.webp" alt="" style="top:0;height:720px;object-position:50% 80%"><div id="mcar"></div><h1 class="ust" id="modust"></h1><div id="mkat"></div><div class="tezgah" id="mtez"></div><button class="btn k kapa" id="modkapa">Kapat</button></section>
  <section class="ekr" id="ban" aria-label="Banka"><img class="fon" src="gorsel/banka.webp" alt="" style="top:0;height:720px"><img id="bmud" src="gorsel/banker.webp" alt="Banka müdürü"><h1 class="ust">Sanayi Bankası</h1><div class="btn" id="bkart" style="cursor:default;text-align:left;white-space:normal;transform:none"></div><div id="bbal" role="status"></div><button class="btn k kapa" id="bankapa">Kapat</button></section>
  <section class="ekr" id="gs" aria-label="Gün sonu raporu"><img class="fon" src="gorsel/rampa-bulanik.webp" alt=""><div id="gsk"></div><div id="gsn"></div><button class="btn s" id="gsdevam">Yeni güne başla</button></section>
- <section class="ekr" id="menu" aria-label="Açılış"><img id="mfon" src="gorsel/dis.webp" alt="Akşam yağmurunda sanayi dükkânı"><canvas id="myagmur" width="520" height="240"></canvas><div class="karart"></div><h1 id="mtabela"></h1><div id="mbtn"></div></section>
+ <section class="ekr" id="menu" aria-label="Açılış"><img id="mfon" src="gorsel/acilis.webp" alt="Gün batımında yeşil klasik arabaya yaslanmış, anahtar tutan kadın ve arkasında dükkân"><div class="karart"></div><h1 id="mtabela"></h1><div id="mbtn"></div></section>
  <section class="ekr" id="sesd" aria-label="Ses denemesi"><h1 class="ust golgeli">Ses denemesi</h1><button class="btn k kapa" id="sesdkapa">Kapat</button><div id="sesdic"></div></section>
  <section class="ekr" id="yed" aria-label="Kayıt yedeği"><h1 class="ust golgeli">Kayıt yedeği</h1><button class="btn k kapa" id="yedkapa">Kapat</button><div id="yedic"></div></section>
  <div id="haber" role="status"></div><div id="kepenk" aria-hidden="true"></div><div id="gece" class="ac"><span>Yükleniyor</span></div>
@@ -1516,12 +1515,11 @@ addEventListener('keydown',e=>{if(mesgul||acikVar())return;if(e.key==='ArrowRigh
 const acikVar=()=>!!document.querySelector('.ekr.ac');
 const az=matchMedia('(prefers-reduced-motion:reduce)').matches,dam=Array.from({length:60},()=>[Math.random()*286,Math.random()*173,4+Math.random()*4.5]);
 /* Tasarruf: sadece değişen şey çizilir. Yağmur saniyede 24 kare, ekranda görünmeyen bölmeler kapalı */
-let camG=null,yagT=0,sonC=0,sonK=0;
+let camG=null,sonC=0,sonK=0;
 function kare(t){if(hedefCam!==null){cam+=(hedefCam-cam)*.11;if(Math.abs(hedefCam-cam)<1){cam=hedefCam;hedefCam=null}}else if(!bas0&&Math.abs(hiz)>.3){cam=sinir(cam+hiz);hiz*=.93}
  if(cam!==camG){camG=cam;$('dunya').style.transform=`translate3d(${-cam}px,0,0)`;kirli=true;kapida();if(ac&&sesli&&ayar.yagmur)sesKur.y.gain.value=S.gundem==='buz'?.02:.05+.2*Math.max(0,1-cam/1600)}
  const dt=Math.min(.1,(t-sonK)/1000);sonK=t;const acik=acikVar();if(!acik||kirli){const hare=bas0||hedefCam!==null||Math.abs(hiz)>.3||Object.keys(HRK).length;if((hare||hizli())&&!acik)hizOlc(dt);
   if(kirli||hare||!az&&(hizli()||t-sonC>30)){const d=Math.min(.1,(t-sonC)/1000);sonC=t;kirli=false;if(!acik&&!az)halkAdim(d);sahneCiz(t,d)}}
- if(!az&&ayar.yagmur&&t-yagT>41&&$('menu').classList.contains('ac')){yagT=t;const c=$('myagmur'),x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.strokeStyle='#cfe0f066';x.lineWidth=1;x.beginPath();for(const d of dam){const X=d[0]*w/286,Y=d[1]*h/173;x.moveTo(X,Y);x.lineTo(X-d[2]*.35,Y+d[2]*2);d[1]+=d[2]*3.2;d[0]-=d[2]*.55;if(d[1]>173||d[0]<0){d[1]=-15;d[0]=Math.random()*340}}x.stroke()}
  requestAnimationFrame(kare)}
 /* Dik tutulan telefonda sahne yan döner, dar pencerede ortalanır */
 function boyut(){const w=innerWidth,h=innerHeight;donuk=h>w&&matchMedia('(pointer:coarse)').matches;const A=donuk?h:w,B=donuk?w:h,H=Math.min(B,A/1.95);W=Math.min(A/H,2.4)*720;K=H/720;const o=(A-W*K)/2,y=(B-H)/2;
@@ -1532,9 +1530,9 @@ $('oyun').addEventListener('scroll',e=>{e.currentTarget.scrollTop=e.currentTarge
 /* Açılış ekranı ve ayarlar */
 let tabSor=false,basladi=false,yeniOnay=false;
 function menuAc(){if(mesgul)return;fiyatKapat();yeniOnay=false;menuCiz();ac_('menu')}
-function menuCiz(){{const o=W/1280,t=S.dukkan?S.dukkan.tarz:'yok',m=$('mtabela');m.className='tbl t-'+t+' canli';m.style.cssText=`left:${711*o}px;top:${92*o}px;transform:skewY(-4.25deg);${tabelaStil(t,tabelaAd(),515*o,118*o)}`;m.textContent=tabelaAd();$('mfon').src=`gorsel/dis${S.yer>3?'2':''}.webp`}const ilk=S.gun===1&&!S.gorev;
+function menuCiz(){{const o=W/1280,t=S.dukkan?S.dukkan.tarz:'yok',m=$('mtabela');m.className='tbl t-'+t+' canli';m.style.cssText=`left:${738*o}px;top:${31*o}px;${tabelaStil(t,tabelaAd(),517*o,117*o)}`;m.textContent=tabelaAd();$('mfon').src=`gorsel/acilis${S.yer>3?'2':''}.webp`}const ilk=S.gun===1&&!S.gorev;
  $('mbtn').innerHTML=`<div id="mozet">${S.gun}. gün, <b>${tl(S.para)}</b><br>${S.satilan} araba sattın, itibar ${S.itibar}</div><button class="btn s" id="mdevam">${ilk?'Oyuna başla':'Devam et'}</button>${ilk?'':`<button class="btn ${yeniOnay?'k':''}" id="myeni">${yeniOnay?'Kayıt silinsin mi?':'Yeni oyun'}</button>`}<div class="iki"><button class="btn" id="mses" aria-pressed="${ayar.ses}">Ses: ${ayar.ses?'açık':'kapalı'}</button><button class="btn" id="myag" aria-pressed="${ayar.yagmur}">Yağmur: ${ayar.yagmur?'açık':'kapalı'}</button></div><div class="iki"><button class="btn" id="myed">Kayıt yedeği</button><button class="btn" id="msesd">Ses denemesi</button></div>`;$('msesd').onclick=sesdAc;$('myed').onclick=yedAc;
- $('mses').onclick=()=>{ayarla('ses');menuCiz()};$('myag').onclick=()=>{ayarla('yagmur');$('myagmur').getContext('2d').clearRect(0,0,520,240);menuCiz()};
+ $('mses').onclick=()=>{ayarla('ses');menuCiz()};$('myag').onclick=()=>{ayarla('yagmur');menuCiz()};
  $('mdevam').onclick=async()=>{sesUygula();tik();kapat_('menu');if(basladi)return;basladi=true;if(donuk)haber('Telefonu yan çevir',3500);await bekle(700);if(S.tr?.gezi)return trDevam();if(!S.dukkan&&!tabSor){tabSor=true;if(!acikVar())dukAc(0)}if(!acikVar()&&kapiAc())return;yilKutla();if(sirada()&&!mus&&!mesgul){git(0);musteriGelsin()}};
  if($('myeni'))$('myeni').onclick=()=>{if(!yeniOnay){yeniOnay=true;return menuCiz()}yeniOnay=false;sakla('-eski',JSON.stringify(S));yeniOyun();oyunTaze()}}
 function oyunTaze(){mus=null;paraG=S.para;$('para').textContent=tl(S.para);dunyaKur();hud();git(ADIM+640-W/2);cam=hedefCam;kapida();menuCiz()}
@@ -1562,7 +1560,7 @@ $('menubtn').onclick=menuAc;addEventListener('resize',()=>{if($('menu').classLis
 function basla(){let kurtar='';S=kayitOku('');if(!S){const ham=oku_('');if(ham)sakla('-bozuk',ham);S=kayitOku('-dun');if(S&&ham){kurtar='Kayıt okunamadı, dün geceki kayıttan açıldı.';kaydet()}else{yeniOyun();if(ham)kurtar='Kayıt okunamadı, yeni oyun açıldı.'}}
  paraG=S.para;boyut();dunyaKur();hud();$('para').textContent=tl(S.para);
  const yukle=n=>{const i=new Image();i.src=`gorsel/${n}.webp`;return i.decode().catch(()=>{})};
- Promise.all([S.yer>3?'dis2':'dis','usta',...(S.dukkan?['tabela-'+S.dukkan.tarz]:[]),...[]].map(yukle).concat(['giris','rampa',...(S.yer>3?['salon']:[])].map(n=>rz(duvar(n).slice(7,-5)).p),S.araclar.slice(0,3).map(a=>duzHazir(a)))).then(async()=>{git(ADIM+640-W/2);cam=hedefCam;requestAnimationFrame(kare);sokakYasa();menuAc();if(kurtar)haber(kurtar,7000);$('gece').classList.remove('ac');
+ Promise.all([S.yer>3?'acilis2':'acilis','usta',...(S.dukkan?['tabela-'+S.dukkan.tarz]:[]),...[]].map(yukle).concat(['giris','rampa',...(S.yer>3?['salon']:[])].map(n=>rz(duvar(n).slice(7,-5)).p),S.araclar.slice(0,3).map(a=>duzHazir(a)))).then(async()=>{git(ADIM+640-W/2);cam=hedefCam;requestAnimationFrame(kare);sokakYasa();menuAc();if(kurtar)haber(kurtar,7000);$('gece').classList.remove('ac');
   /* Kalan görselleri arkadan indir, ekranlar beklemesin */
   for(const n of ['studyo','banka','banker','vantuz','hanim','genc','rampa-bulanik','jant','motor','teker-eski','teker-cikma','teker-yeni',...parcaAd(),'y-hurda','y-pazar','y-villa','y-yol'])await yukle(n);
   /* Araba resimlerini boş vakitte birleştir: ekranlar takılmadan açılır */
