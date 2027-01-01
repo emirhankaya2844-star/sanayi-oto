@@ -547,6 +547,19 @@ const Oyun = (() => {
     servis: { ad: 'Servis bozuldu', resim: 'aile', x: 0, olur: s => s.araclar.some(kasali(SERVIS)), kur: (s, k) => biriOlan(s, k, kasali(SERVIS)), yazi: k => `Okul servisi yolda kaldı, çocuklar bekliyor. ${k.m} arabanla onları okula bıraksak?`,
       sec: [['Atlayın gidelim', 0, (s, k) => { const a = arabasi(s, k); if (!a) return satilmis; a.km += 30; a.kir = kis((a.kir || 0) + 25, 0, 100); itb(s, 5); return `Hepsi derse yetişti! ${k.m} içinde biraz simit kırıntısı kaldı. İtibar +5`; }], ['İşim var', 0, () => 'Peki, taksi çağırayım.']] },
   });
+  // Yeni kapı olayları (9. gece)
+  const YORESEL = { bursa: 'kestane şekeri', izmir: 'boyoz', antalya: 'portakal', konya: 'Mevlana şekeri', ankara: 'Beypazarı kurusu', samsun: 'Bafra nokulu', trabzon: 'Vakfıkebir ekmeği', antep: 'baklava', diyarbakir: 'örgü peyniri', van: 'otlu peynir', hakkari: 'karakovan balı' };
+  const ESKI = s => s.araclar.filter(a => (MODELLER[a.model].yillar || [9999])[0] < 1980), gezdigi = s => (s.tr && s.tr.damga || []).filter(k => YORESEL[k]);
+  Object.assign(KAPI, {
+    hemseri: { ad: 'Uzaktan selam var', resim: 'koleksiyoncu', x: .35, olur: s => gezdigi(s).length > 0, kur: (s, k) => { const L = gezdigi(s); k.s = L[Math.floor(r(s.kapi) * L.length)]; }, yazi: k => `${TUR.sehir[k.s].ad} seni unutmadı usta! Sana bir koli ${YORESEL[k.s]} getirdim. Ne yapacaksın bu kadarını?`,
+      sec: [['Komşulara dağıt', 0, (s, k) => { itb(s, 4); return `Bütün sanayi ${YORESEL[k.s]} yedi, ağızlar tatlandı. İtibar +4`; }], ['Bakkala sat', 0, (s, k) => { kasa_(s, k.x); return `Bakkal koliyi aldı, ${lira(k.x)} verdi. Bir tane de kendine ayırdın.`; }]] },
+    hatira: { ad: 'Eski bir hatıra', resim: 'hanim', x: 0, olur: s => ESKI(s).length > 0, kur: (s, k) => biriOlan(s, k, a => ESKI(s).includes(a)), yazi: k => `Bu ${k.m}, rahmetli babamın arabasının aynısı. İçinde iki dakika oturabilir miyim?`,
+      sec: [['Buyur, otur', 0, s => { itb(s, 4); return 'Kokusu bile aynı... Çok teşekkür ederim, herkese seni anlatacağım. İtibar +4'; }], ['Satılık o, dokunma', 0, s => { itb(s, -1); return 'Peki. Uzaktan bakmak da güzeldi. İtibar -1'; }]] },
+    forma: { ad: 'Mahalle takımı', resim: 'genc', x: .6, yazi: k => `Formalarımız yırtık, hafta sonu final var! ${lira(k.x)} verirsen sırtımıza dükkânının adını yazarız.`,
+      sec: [['Formalar benden', k => k.x, (s, k) => { kasa_(s, -k.x); itb(s, 2); s.kapi.reklam = Math.max(s.kapi.reklam || 0, 1); return 'Sahada herkes dükkânını okuyacak! İtibar +2, yarın müşterin artar.'; }], ['Başka sponsor bulun', 0, () => 'Olsun, yırtıkla da gol atarız.']] },
+    kurye: { ad: 'Kurye yolda kaldı', resim: 'ogrenci', x: .15, yazi: k => `Motorumun lastiği patladı, paketler soğuyor! Bir yama yapsan? Cebimde ${lira(k.x)} var.`,
+      sec: [['Para istemem', 0, s => { itb(s, 3); return 'Adamsın abi! Her kapıda dükkânını söylerim. İtibar +3'; }], ['Ver, yapayım', 0, (s, k) => { kasa_(s, k.x); return 'Eline sağlık, on dakikada bitti. Ben uçtum!'; }]] },
+  });
   function gelin(s, id) { const a = s.araclar.find(x => x.id === id); if (a) { a.kir = kis((a.kir || 0) + 35, 0, 100); a.km += 60; } }
   function gocert(s, id) { const a = s.araclar.find(x => x.id === id); if (!a) return; const n = gocuk(a); a.gocuk = Math.min(4, n + 1); a.durum = { ...a.durum, kaporta: Math.max(5, a.durum.kaporta - GOCUK.puan) }; }
   const kapiHal = s => s.kapi ??= { tohum: (s.tohum ^ 0x2545f491) | 0, is: null, son: null, sonra: [], reklam: 0, kilit: false };
