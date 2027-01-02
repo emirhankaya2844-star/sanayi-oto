@@ -1068,14 +1068,14 @@ const Oyun = (() => {
   }
   // yon 1: sen alıyorsun, karşı taraf iner. yon -1: sen satıyorsun, karşı taraf çıkar.
   // İlk teklif nadiren kapanır, her turda biraz yaklaşırlar. Sabır iki turda bir azalır; hakaret ve aynı lafı tekrar daha çok yer.
-  const PAZAR = { kapat: .25, artar: .17, yakin: .012, adim: 1.2, ortada: .035, geri: .7 };
+  const PAZAR = { kapat: .25, artar: .17, yakin: .012, adim: 1.2, ortada: .035, geri: .7, kucuk: .005 };
   function teklif(s, p, m) {
     const y = p.yon;
     if (y * (m - p.karsi) >= 0) return { sonuc: 'kabul', fiyat: p.karsi };
     const fark = y * (p.taban - m) / p.taban, ara_ = Math.abs(p.karsi - m) / p.karsi, once = p.karsi;
     const tekrar = p.son !== null && y * (m - p.son) <= 0;
     p.son = m; p.tur = (p.tur || 0) + 1;
-    if (fark <= 0 && (ara_ <= PAZAR.yakin || r(s) < PAZAR.kapat + PAZAR.artar * (p.tur - 1))) return { sonuc: 'kabul', fiyat: m };
+    if (Math.abs(p.karsi - m) <= Math.max(1000, p.karsi * PAZAR.kucuk) || fark <= 0 && (ara_ <= PAZAR.yakin || r(s) < PAZAR.kapat + PAZAR.artar * (p.tur - 1))) return { sonuc: 'kabul', fiyat: m };
     p.sabir -= (fark > .15 ? 2 : p.tur % 2 ? 0 : 1) + (tekrar ? 1 : 0);
     if (p.sabir <= 0) return { sonuc: 'kustu' };
     let ortada = false;
@@ -1084,6 +1084,7 @@ const Oyun = (() => {
       const k = yuvar(p.karsi + (hedef - p.karsi) * (ortada ? .5 : p.esnek * PAZAR.adim));
       p.karsi = y > 0 ? Math.max(k, p.taban) : Math.min(k, p.taban);
       if (Math.abs(p.karsi - p.taban) / p.taban < .006) p.karsi = p.taban;
+      if (y * (m - p.karsi) >= 0) return { sonuc: 'kabul', fiyat: m }; // rakamlar buluştuysa pazarlık biter
     }
     return { sonuc: 'karsi', kizgin: fark > .15, tekrar, ortada, adim: Math.abs(p.karsi - once) };
   }
@@ -1094,34 +1095,60 @@ const Oyun = (() => {
     const once = p.karsi, k = yuvar(p.karsi + (p.taban - p.karsi) * .45); p.karsi = p.yon > 0 ? Math.max(k, p.taban) : Math.min(k, p.taban);
     return p.karsi === once ? null : { adim: Math.abs(p.karsi - once) };
   }
-  // Pazarlık sohbeti: karşı taraf en çok iki soru sorar. Üslup huyuna uyarsa fiyat taban sınırına biraz yaklaşır, ters düşerse sabır azalır.
+  // Pazarlık sohbeti: karşı taraf en çok SORU kadar soru sorar, aynısını iki kez sormaz. kos: sorunun bu arabaya ve kişiye uyması için gereken.
+  // Üslup huyuna uyarsa fiyat taban sınırına biraz yaklaşır, ters düşerse sabır azalır.
+  const SORU = { en: 3, pay: .095, tavan: .008 };
   const SOHBET = {
     sat: [
       { soru: 'Bir kusuru var mı bunun?', cevap: [['acik', 'Neyse o, hepsini söylerim.'], ['ov', 'Sıfırdan farkı yok!'], ['sicak', 'Otur bir çay iç, anlatayım.']] },
       { soru: 'Biraz pahalı değil mi?', cevap: [['sert', 'Rakam belli, malım sağlam.'], ['ov', 'Böylesini zor bulursun.'], ['sicak', 'Seni üzmem, konuşuruz.']] },
       { soru: 'Bir düşüneyim mi acaba?', cevap: [['sert', 'Başkası da bakıyor, kaçırma.'], ['acik', 'Düşün, saklım gizlim yok.'], ['sicak', 'Acele etme, çayın gelsin.']] },
-      { soru: 'Yarın başıma iş açmaz, değil mi?', cevap: [['acik', 'Ustana göster, sonra al.'], ['ov', 'Seni yolda bırakmaz bu!'], ['sert', 'Ben burdayım, bir yere kaçmam.']] }
+      { soru: 'Yarın başıma iş açmaz, değil mi?', cevap: [['acik', 'Ustana göster, sonra al.'], ['ov', 'Seni yolda bırakmaz bu!'], ['sert', 'Ben burdayım, bir yere kaçmam.']] },
+      { soru: 'Kaç kişi kullandı bunu?', cevap: [['acik', 'Ruhsatta ne yazıyorsa o.'], ['ov', 'Hep titiz eller kullanmış.'], ['sicak', 'Gel ruhsata beraber bakalım.']] },
+      { soru: 'Uzun yola çıksam götürür mü?', cevap: [['ov', 'Van’a gider, gelir!'], ['acik', 'Bakımını yap, götürür.'], ['sicak', 'Götürür, varınca beni ara.']] },
+      { soru: 'Benzini çok yakar mı?', cevap: [['acik', 'Ayağına bağlı, dürüst olayım.'], ['ov', 'Koklar bu, yakmaz!'], ['sert', 'Yürüyen araba yakar.']] },
+      { soru: 'Evdekiler beğenmezse ne olacak?', cevap: [['sicak', 'Onları da getir, çay içeriz.'], ['ov', 'Görünce bayılacaklar.'], ['sert', 'Satılan araba geri gelmez.']] },
+      { soru: 'Kilometresi yüksek değil mi?', kos: a => a.km >= 150000, cevap: [['acik', 'Yüksek, fiyatı ona göre.'], ['ov', 'Bu motor daha çok gider.'], ['sert', 'Araba yürümek için yapılmış.']] },
+      { soru: 'Boyalı yeri var mı?', kos: a => Object.keys(a.panel).length > 0, cevap: [['acik', 'Var, tek tek göstereyim.'], ['ov', 'Ustası iyi, fark edemezsin.'], ['sicak', 'Var ama gönlün rahat olsun.']] },
+      { soru: 'Bu lastiklerle kış çıkar mı?', kos: a => a.durum.lastik < 60, cevap: [['acik', 'Çıkmaz, değiştirmen lazım.'], ['ov', 'Bunlar daha neler çıkarır!'], ['sicak', 'Yavaş gidersen çıkar.']] },
+      { soru: 'Bagaja bebek arabası sığar mı?', kos: (a, k) => k.tip === 'aile', cevap: [['sicak', 'Sığmazsa gel, çaresini buluruz.'], ['acik', 'Açalım bagajı, ölç bakalım.'], ['ov', 'Salıncak bile sığar!']] },
+      { soru: 'Öğrenciye indirim var mı?', kos: (a, k) => k.tip === 'ogrenci', cevap: [['sicak', 'Okuyana kolaylık yaparız.'], ['sert', 'Fiyat herkese aynı.'], ['acik', 'Az bir payım var, konuşuruz.']] },
+      { soru: 'Parçaları orijinal mi?', kos: (a, k) => k.tip === 'koleksiyoncu', cevap: [['acik', 'Bildiğimi söylerim, sen de bak.'], ['ov', 'Müzeden çıkmış gibi!'], ['sert', 'Anlayan bakınca görür.']] }
     ],
     al: [
-      { soru: 'Ayrılmak zor geliyor bana.', cevap: [['sicak', 'Ona gözüm gibi bakarım.'], ['ov', 'Belli, çok güzel kullanmışsın.'], ['sert', 'Para hazır, karar ver.']] },
-      { soru: 'Tertemiz araba, görüyorsun.', cevap: [['acik', 'Masrafı var, sen de biliyorsun.'], ['ov', 'Hakikaten iyi bakılmış.'], ['sicak', 'Gel bir çay içelim önce.']] },
-      { soru: 'Arayanı çok, haberin olsun.', cevap: [['sert', 'Ben nakit veriyorum, şimdi.'], ['acik', 'Piyasası belli, açık konuşalım.'], ['ov', 'Aranır tabii, güzel araba.']] },
-      { soru: 'Sen bunu alıp satacaksın, değil mi?', cevap: [['acik', 'Evet, ekmek param bu.'], ['sicak', 'İyi bir aileye gidecek.'], ['sert', 'Orası bana kalsın.']] }
+      { soru: 'Kendine mi alıyorsun?', cevap: [['acik', 'Yok, satacağım. Ekmeğim bu.'], ['sicak', 'İyi bir aileye gidecek.'], ['sert', 'Orası bana kalsın.']] },
+      { soru: 'Paran hazır mı, bugün biter mi?', cevap: [['sert', 'Nakit cebimde, şimdi biter.'], ['acik', 'Anlaşırsak hemen veririm.'], ['sicak', 'Önce bir çay içelim.']] },
+      { soru: 'Sence kaç para eder bu?', cevap: [['acik', 'Piyasası belli, açık konuşalım.'], ['ov', 'Güzel araba, hakkını veririm.'], ['sert', 'Ben rakamımı bilirim.']] },
+      { soru: 'Ona iyi bakacak mısın?', cevap: [['sicak', 'Gözüm gibi bakarım.'], ['ov', 'Böyle arabaya kıyılır mı?'], ['sert', 'Aldıktan sonrası benim işim.']] },
+      { soru: 'İyi kullanmışım, değil mi?', cevap: [['ov', 'Belli, çok güzel bakmışsın.'], ['acik', 'Fena değil, masrafı da var.'], ['sicak', 'Eline sağlık, emek vermişsin.']] },
+      { soru: 'Arayanım çok, elini çabuk tutar mısın?', cevap: [['sert', 'Nakit veriyorum, şimdi.'], ['ov', 'Aranır tabii, güzel araba.'], ['acik', 'Acelem yok, doğru fiyat olsun.']] },
+      { soru: 'Kaç yıldır bu işi yapıyorsun?', cevap: [['sicak', 'Dedemden kaldı, çocukluğum bu.'], ['acik', 'Her gün yeni şey öğreniyorum.'], ['sert', 'Arabadan anlayacak kadar.']] },
+      { soru: 'Sattıktan sonra pişman olur muyum?', cevap: [['sicak', 'Özlersen gel, kapım açık.'], ['sert', 'Karar ver, ikimiz de rahatlayalım.'], ['ov', 'Kim olmaz, araba çok güzel.']] },
+      { soru: 'Neden bu kadar kırıyorsun?', kos: (a, k) => k.pz.tur > 0, cevap: [['acik', 'Masrafı var, tek tek sayayım.'], ['sicak', 'Bütçem bu, darılma bana.'], ['sert', 'Son sözüme yakınım, sen bilirsin.']] },
+      { soru: 'Kilometresi çok mu geldi sana?', kos: a => a.km >= 150000, cevap: [['acik', 'Evet, satarken bana da sorarlar.'], ['ov', 'Bu motor daha çok gider.'], ['sicak', 'Yol görmüş arabayı severim.']] },
+      { soru: 'Ekspertize sokacak mısın?', kos: a => !a.bakildi, cevap: [['acik', 'Sokarım, ikimiz de rahat ederiz.'], ['sert', 'Tabii, işim bu.'], ['sicak', 'Sözün yeter ama âdettendir.']] },
+      { soru: 'Boyası gözüne mi takıldı?', kos: a => a.bakildi && Object.keys(a.panel).length > 0, cevap: [['acik', 'Evet, fiyattan düşmemiz lazım.'], ['ov', 'Ustası iyi iş çıkarmış.'], ['sicak', 'Canın sağ olsun, hallederiz.']] },
+      { soru: 'Bu yaşta arabayı ne yapacaksın?', kos: a => a.yil < 1998, cevap: [['ov', 'Klasik bu, değeri bilinir.'], ['acik', 'Toplayıp satacağım.'], ['sicak', 'Eskileri severim, hatırası var.']] },
+      { soru: 'Yıkatamadım, kusura bakar mısın?', kos: a => a.kir > 40, cevap: [['sicak', 'Olur mu öyle şey!'], ['ov', 'Kirin altı pırıl pırıl, belli.'], ['acik', 'Yıkarız ama masraf yazarım.']] }
     ]
   };
   const SEVER = {
     sat: { inatci: ['acik', 'sert'], aceleci: ['ov', 'sicak'], kurnaz: ['sert', 'ov'], babacan: ['sicak', 'sert'] },
     al: { inatci: ['ov', 'sert'], aceleci: ['sert', 'sicak'], kurnaz: ['acik', 'ov'], babacan: ['sicak', 'sert'] }
   };
-  const sohbet = k => (k.pz.soz || 0) >= 2 ? null : SOHBET[k.pz.yon > 0 ? 'al' : 'sat'][(k.id * 3 + (k.pz.soz || 0) * (1 + k.id % 3)) % 4];
+  function sohbet(k, a) {
+    const p = k.pz, n = p.soz || 0; if (n >= SORU.en) return null;
+    const S = SOHBET[p.yon > 0 ? 'al' : 'sat'], L = S.filter((q, i) => !(p.sorulan || []).includes(i) && (!q.kos || a && q.kos(a, k)));
+    return L[(k.id * 5 + n * 7) % L.length];
+  }
   function sohbetCevap(s, k, a, uslup) {
-    const p = k.pz, q = sohbet(k); if (!q || !q.cevap.some(c => c[0] === uslup)) return null;
-    const [iyi, kotu] = SEVER[p.yon > 0 ? 'al' : 'sat'][k.huy], once = p.karsi, abarti = uslup === 'ov' && p.yon < 0 && (ortalama(a) < 60 || a.kir > 40);
-    p.soz = (p.soz || 0) + 1;
+    const p = k.pz, yer = p.yon > 0 ? 'al' : 'sat', q = sohbet(k, a); if (!q || !q.cevap.some(c => c[0] === uslup)) return null;
+    const [iyi, kotu] = SEVER[yer][k.huy], once = p.karsi, abarti = uslup === 'ov' && p.yon < 0 && (ortalama(a) < 60 || a.kir > 40);
+    p.soz = (p.soz || 0) + 1; (p.sorulan ??= []).push(SOHBET[yer].indexOf(q));
     if (abarti || uslup === kotu) { p.sabir = Math.max(1, p.sabir - 1); return { sonuc: 'kotu', abarti, fark: 0 }; }
     if (uslup !== iyi) return { sonuc: 'orta', fark: 0 };
     p.sabir = Math.min(p.tamSabir, p.sabir + 1);
-    const pay = Math.min(Math.abs(p.taban - p.karsi) * .14, p.karsi * .012);
+    const pay = Math.min(Math.abs(p.taban - p.karsi) * SORU.pay, p.karsi * SORU.tavan);
     p.karsi = p.yon > 0 ? Math.max(p.taban, yuvar(p.karsi - pay)) : Math.min(p.taban, yuvar(p.karsi + pay));
     return { sonuc: 'iyi', fark: Math.abs(p.karsi - once) };
   }
